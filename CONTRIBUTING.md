@@ -23,8 +23,7 @@ Contributions that fit here:
 - **Runner support** — Linux, macOS and Windows runners, GNU and BSD userlands,
   bash 3.2 and 5.x.
 - **The pinned CLI version** — a CLI bump ships as a new action release.
-- **Documentation** — `README.md`, and the MCP Registry entry in
-  `mcp-registry/`.
+- **Documentation** — `README.md`.
 
 Contributions that belong elsewhere:
 
@@ -32,6 +31,9 @@ Contributions that belong elsewhere:
   [vericto-cli](https://github.com/vericto/cli).
 - A statement that got the wrong verdict, a new rule, SQL parsing →
   [vericto-engine](https://github.com/vericto/engine).
+- The MCP Registry entry for the hosted MCP servers →
+  [vericto/mcp](https://github.com/vericto/mcp), which holds the published
+  `server.json` manifests.
 
 ## Getting started
 

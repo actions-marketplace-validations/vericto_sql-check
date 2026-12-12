@@ -94,7 +94,7 @@ inputs:
     default: ""
   cli-version:
     description: >-
-      Vericto CLI release to install (from github.com/vericto/vericto-cli).
+      Vericto CLI release to install (from github.com/vericto/cli).
       Pinned per action release; `latest` is not accepted. Windows ARM64
       runners need 1.11.0 or later.
     required: false

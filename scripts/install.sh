@@ -21,7 +21,7 @@ here=$(dirname "$0")
 . "$here/lib.sh"
 
 : "${VA_VERSION:?}" "${VA_ASSET:?}" "${VA_CACHE_DIR:?}"
-repo=vericto/vericto-cli
+repo=vericto/cli
 base_url="https://github.com/$repo/releases/download/v$VA_VERSION"
 
 curl_get() { # URL DEST
