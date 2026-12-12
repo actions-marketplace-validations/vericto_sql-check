@@ -25,6 +25,29 @@ and this project adheres to
   `uses:` line a reader copies should name the repository that serves it. The
   wrong-verdict and engine-security links also pointed at
   `vericto/vericto-engine` instead of `vericto/engine`.
+- **The build attestation of the downloaded CLI is verified again.**
+  `scripts/install.sh` asked `gh attestation verify --repo vericto/vericto-cli`,
+  but the CLI repository is `vericto/cli` and a Sigstore certificate names the
+  repository it was built from, so the check could only fail. It is advisory
+  (the SHA-256 gate is the hard one), so every run logged a warning instead of
+  confirming provenance. The download URL was unaffected: GitHub redirects the
+  former name. `scripts/install.sh`, its tests and the `cli-version`
+  description now name `vericto/cli`.
+- `release.yml`'s comment and the `cli-version` input description still named
+  `vericto/check-sql` and `vericto/vericto-cli`.
+- `.github/CODEOWNERS` listed `@vericto`, the organisation rather than an
+  account that can own code. GitHub reported it as an unknown owner and ignored
+  the line, so no review was ever requested; it now lists the maintainer
+  accounts.
+- The CLA check exempts `vericto-admin` as well. It is a maintainer account
+  that has authored merged commits here, and without the exemption its own
+  pull requests would have been asked to sign the CLA.
+- **The CLA workflow creates its signatures branch instead of assuming it.**
+  `cla-signatures` did not exist. Reading signatures tolerated that (a 404
+  means nobody has signed), but writing one did not, so the first outside
+  contributor to sign would have thrown and failed the required `CLA` check
+  with no way to recover. The branch is now created on demand as an orphan
+  commit, which also self-heals if it is ever deleted.
 
 ### Added
 
@@ -39,6 +62,15 @@ and this project adheres to
 
 - Marketplace branding colour `blue` → `gray-dark`, to match the new Vericto
   ink identity. No behaviour change.
+
+### Removed
+
+- `mcp-registry/`. It held a copy of the MCP Registry entry so a reader could
+  "see exactly what is listed", but it had fallen to `1.1.0` while the registry
+  serves `1.2.0`, so it showed the opposite. The published manifests now live
+  in [vericto/mcp](https://github.com/vericto/mcp), which the registry entry
+  itself points at. Publishing is unaffected: it uses DNS namespace
+  verification for `vericto.com`, not anything scoped to this repository.
 
 ## [1.4.0] - 2026-11-10
 

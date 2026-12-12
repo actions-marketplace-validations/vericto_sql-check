@@ -44,7 +44,7 @@ jobs:
             const claDocumentSha256 = "2e68144074fba8c31aeece81011217388467589a9f133aa2271cb76852931f7a";
             // Exact logins, no wildcards. Maintainer contributions are covered by
             // the copyright assignment to Vericto S.A.S., not by the CLA.
-            const exemptAccounts = new Set(["vericto", "donkan168"]);
+            const exemptAccounts = new Set(["vericto", "vericto-admin", "donkan168"]);
             const allowedBots = new Set(["vericto-bot[bot]", "dependabot[bot]", "github-actions[bot]"]);
 
             if (!number) {
@@ -111,6 +111,38 @@ jobs:
                 if (error.status !== 404) throw error;
                 return { file: null, data: { signedContributors: [] } };
               }
+            }
+
+            // The read path tolerates a missing branch (404 -> no signatures), but the
+            // write path did not: `cla-signatures` did not exist, so the first outside
+            // contributor to sign would have thrown here and failed the required check
+            // with no way to recover. Create it on demand instead of requiring someone
+            // to have made it by hand — this also self-heals if it is ever deleted.
+            async function ensureSignatureBranch() {
+              try {
+                await github.rest.git.getRef({ owner, repo, ref: `heads/${signatureBranch}` });
+                return;
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+              // An orphan commit, not a branch off main: this branch carries signatures
+              // and nothing else, so it must not inherit the source tree.
+              const blob = await github.rest.git.createBlob({
+                owner, repo, encoding: "utf-8",
+                content: "# CLA signatures\n\nWritten by .github/workflows/cla.yml. Do not edit by hand.\n",
+              });
+              const tree = await github.rest.git.createTree({
+                owner, repo,
+                tree: [{ path: "README.md", mode: "100644", type: "blob", sha: blob.data.sha }],
+              });
+              const commit = await github.rest.git.createCommit({
+                owner, repo, message: "Start the CLA signatures branch",
+                tree: tree.data.sha, parents: [],
+              });
+              await github.rest.git.createRef({
+                owner, repo, ref: `refs/heads/${signatureBranch}`, sha: commit.data.sha,
+              });
+              core.info(`Created the ${signatureBranch} branch`);
             }
 
             let signatures = await readSignatures();
