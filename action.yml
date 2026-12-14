@@ -188,7 +188,7 @@ runs:
 
     - name: Upload SARIF to Code Scanning
       if: always() && inputs.upload-sarif == 'true' && steps.check.outputs.sarif-file != ''
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: ${{ steps.check.outputs.sarif-file }}
         checkout_path: ${{ steps.check.outputs.checkout-path || github.workspace }}
